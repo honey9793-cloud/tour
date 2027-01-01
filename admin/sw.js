@@ -1,5 +1,5 @@
 /* 투어 꿀팁 관리자 앱: 앱과 글꼴, 그림, 지도 자료를 저장해 인터넷 없이도 열림. 고객 자료는 여기에 두지 않음 */
-var C='tour-admin-1.34-1bf8fd2d',S='tour-static',D='tour-admin-data',F=['./','./index.html','./app.json','./manifest.json','./scan.js','./inst.js','./icon-180.png','./icon-192.png','./icon-512.png','./fonts/fonts.css'];
+var C='tour-admin-1.35-390335ec',S='tour-static',D='tour-admin-data',F=['./','./index.html','./app.json','./manifest.json','./scan.js','./inst.js','./icon-180.png','./icon-192.png','./icon-512.png','./fonts/fonts.css'];
 self.addEventListener('install',function(e){e.waitUntil(caches.open(C).then(function(c){return c.addAll(F)}).then(function(){return self.skipWaiting()}))});
 self.addEventListener('activate',function(e){e.waitUntil(caches.keys().then(function(k){return Promise.all(k.filter(function(x){return x.indexOf('tour-admin-')===0&&x!==C&&x!==D}).map(function(x){return caches.delete(x)}))}).then(function(){return self.clients.claim()}))});
 function keep(n,r,x){if(x.ok){var c=x.clone();caches.open(n).then(function(k){k.put(r,c)})}return x}
