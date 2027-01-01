@@ -1,5 +1,5 @@
 /* 투어 꿀팁 가이드: 앱과 글꼴, 그림을 저장해 인터넷 없이 열림 */
-var C='tour-guide-1.35-f1ae982a',S='tour-static',F=['./','./index.html','./guide.css','./app.bin','./manifest.json','./icon-192.png','../pack.js','../pin.js','../admin/fonts/fonts.css'];
+var C='tour-guide-1.36-925c53d6',S='tour-static',F=['./','./index.html','./guide.css','./app.bin','./manifest.json','./icon-192.png','../pack.js','../pin.js','../admin/fonts/fonts.css'];
 self.addEventListener('install',function(e){e.waitUntil(caches.open(C).then(function(c){return c.addAll(F)}).then(function(){return self.skipWaiting()}))});
 self.addEventListener('activate',function(e){e.waitUntil(caches.keys().then(function(k){return Promise.all(k.filter(function(x){return x.indexOf('tour-guide-')===0&&x!==C}).map(function(x){return caches.delete(x)}))}).then(function(){return self.clients.claim()}))});
 function keep(n,r,x){if(x.ok){var c=x.clone();caches.open(n).then(function(k){k.put(r,c)})}return x}

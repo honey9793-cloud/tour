@@ -1,5 +1,5 @@
 /* 고객 페이지: 껍데기만 저장. 내용은 페이지가 잠근 채로 따로 둠 */
-var C='tour-view-1.35-a2b46a1d',F=['./','./index.html','./pack.js','./icon.svg'];
+var C='tour-view-1.36-6188bd34',F=['./','./index.html','./pack.js','./icon.svg'];
 self.addEventListener('install',function(e){e.waitUntil(caches.open(C).then(function(c){return c.addAll(F)}).then(function(){return self.skipWaiting()}))});
 self.addEventListener('activate',function(e){e.waitUntil(caches.keys().then(function(k){return Promise.all(k.filter(function(x){return x.indexOf('tour-view-')===0&&x!==C}).map(function(x){return caches.delete(x)}))}).then(function(){return self.clients.claim()}))});
 self.addEventListener('fetch',function(e){var u=new URL(e.request.url),s=new URL('./',self.registration.scope).pathname,p=u.pathname.slice(s.length);if(e.request.method!=='GET'||u.origin!==location.origin||/^(p|admin|guide)\//.test(p)&&!/^admin\/images\//.test(p))return;
