@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#0e4a56">
+<meta property="og:title" content="투어 꿀팁 가이드">
+<meta property="og:description" content="크롬에서 열고 앱을 설치하세요.">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="투어 가이드">
+<title>투어 꿀팁 가이드</title>
+<link rel="stylesheet" href="../admin/fonts/fonts.css">
+<link rel="stylesheet" href="guide.css">
+</head>
+<body>
+<div id="app"><div class="lk"><p>여는 중입니다.</p></div></div>
+<div id="t" role="status"></div><div id="ver" aria-hidden="true"></div>
+<script src="../pack.js"></script>
+<script src="../pin.js"></script>
+<script>
+(function(){
+'use strict';
+var app=document.getElementById('app'),L=Pack.parse(location.hash),N=navigator,RS=document.documentElement.style,IOS=/iPad|iPhone|iPod/.test(N.userAgent)||N.platform==='MacIntel'&&N.maxTouchPoints>1,HOME=N.standalone===true||matchMedia('(display-mode: standalone)').matches;
+/* 화면 크기는 잰 값으로: 사파리는 글씨 배율 안에서 vw, vh를 다르게 셈 */
+function size(){RS.setProperty('--iw',innerWidth+'px');RS.setProperty('--ih',innerHeight+'px')}size();addEventListener('resize',size);if(IOS)document.querySelector('meta[name=viewport]').content+=', maximum-scale=1';
+if('serviceWorker'in navigator&&(location.protocol==='https:'||location.hostname==='127.0.0.1'))navigator.serviceWorker.register('sw.js').catch(function(){});
+addEventListener('beforeinstallprompt',function(e){e.preventDefault();window.GINST=e;window.dispatchEvent(new Event('ginst'))});
+var db=new Promise(function(y,n){var r=indexedDB.open('tour-guide',1);r.onupgradeneeded=function(){r.result.createObjectStore('g')};r.onsuccess=function(){y(r.result)};r.onerror=function(){n(r.error)}});
+/* 이 폰의 자료는 잠금 번호를 넣어야 나오는 열쇠(KEY)로 잠가 둠. KEY는 앱이 열려 있는 동안만 있음 */
+var KEY=null,RAW=null,C=crypto.subtle;
+function idb(m,f){return db.then(function(d){return new Promise(function(y,n){var t=d.transaction('g',m),q=f(t.objectStore('g'));t.oncomplete=function(){y(q&&q.result)};t.onerror=t.onabort=function(){n(t.error)}})})}
+function read(k){return idb('readonly',function(s){return s.get(k)}).catch(function(){})}
+function write(k,v){return idb('readwrite',function(s){s.put(v,k)})}
+var pin=Pin.box({get:function(){return read('pin')},put:function(v){return write('pin',Object.assign({},v))},del:function(){return idb('readwrite',function(s){s.delete('pin')})}});
+/* 지문이나 얼굴로 열기: 번호와 함께 씀 */
+var bio=Pin.bio({get:function(){return read('bio')},put:function(v){return write('bio',Object.assign({},v))},del:function(){return idb('readwrite',function(s){s.delete('bio')})}}),bioCan=false,flag=function(v){try{if(v===undefined)return localStorage.getItem('tg.bio')||'';localStorage.setItem('tg.bio',v)}catch(e){return''}};Pin.can().then(function(v){bioCan=v});
+async function useKey(r){KEY=await C.importKey('raw',r,'AES-GCM',false,['encrypt','decrypt']);RAW=r}
+var B=window.GBox={
+ get:async function(k){var v=await read(k);if(!v||!v.e)return v;if(!KEY)throw new Error('locked');return JSON.parse(new TextDecoder().decode(await C.decrypt({name:'AES-GCM',iv:v.iv},KEY,v.ct)))},
+ put:async function(k,v){if(pin.on&&!KEY)throw new Error('locked');if(KEY){var iv=crypto.getRandomValues(new Uint8Array(12));v={e:1,iv:iv,ct:new Uint8Array(await C.encrypt({name:'AES-GCM',iv:iv},KEY,new TextEncoder().encode(JSON.stringify(v))))}}return write(k,v)},
+ /* 보관함 하나를 받음. gone: 내려진 링크 */
+ pull:function(l,ms){return new Promise(function(y,n){var t=setTimeout(function(){n(new Error('slow'))},ms||12000);fetch('../p/'+l.id+'?t='+Date.now(),{cache:'no-store'}).then(function(r){if(r.status===404){var e=new Error('gone');e.gone=1;throw e}if(!r.ok)throw new Error(r.status);return r.arrayBuffer()}).then(function(b){return Pack.open(new Uint8Array(b),l.key)}).then(function(o){clearTimeout(t);if(o.kind!=='g'){var e=new Error('kind');e.kind=1;throw e}y(o)},function(e){clearTimeout(t);n(e)})})},
+ add:function(l){return B.pull(l).then(function(o){return B.get('boxes').then(function(b){b=(b||[]).filter(function(x){return x.id!==l.id});b.push({id:l.id,key:l.key,o:o,at:Date.now()});return B.put('boxes',b)})})}
+};
+function ask(msg){app.innerHTML='<div class="lk"><img src="icon-192.png" alt="" width="92" height="92"><h1>투어 꿀팁 가이드</h1><p>여행사에서 받은 가이드 링크를 붙여 넣으세요. 한 번만 넣으면 됩니다.</p><textarea id="ln" rows="3" aria-label="가이드 링크" placeholder="https://…"></textarea><p class="er" role="alert"></p><button class="btn full" id="go">열기</button><button class="btn" id="ps">복사한 링크 붙여넣기</button><p class="by">만든이 Honey · © 2026 Honey</p></div>';var er=app.querySelector('.er'),ln=app.querySelector('#ln');er.textContent=msg||'';
+ function go(){var l=Pack.parse(ln.value);if(!l){er.textContent='링크가 아닙니다. 받은 글을 통째로 붙여 넣어도 됩니다.';return}er.textContent='받는 중입니다.';B.add(l).then(function(){start()},function(e){er.textContent=why(e)})}
+ app.querySelector('#go').onclick=go;app.querySelector('#ps').onclick=function(){navigator.clipboard.readText().then(function(s){ln.value=s;go()},function(){er.textContent='붙여넣기가 막혀 있습니다. 칸을 길게 눌러 붙여 넣으세요.'})}}
+function why(e){return e.gone?'내려진 링크입니다. 여행사에 새 링크를 부탁하세요.':e.kind?'가이드 링크가 아닙니다. 고객 링크는 그냥 누르시면 열립니다.':/Operation|decrypt/i.test(String(e.name)+e.message)?'링크가 중간에 잘렸습니다. 처음부터 끝까지 복사해 주세요.':'받지 못했습니다. 인터넷 연결을 확인해 주세요.'}window.GWHY=why;
+/* ── 화면 잠금: 번호는 가이드가 스스로 정함 ── */
+/* 풀기 번호는 가이드 링크의 열쇠로 셈함. 이 팀만 보는 링크보다 가이드 링크를 먼저 */
+function mainBox(b){return b.filter(function(x){return x.o&&!x.o.one})[0]||b[0]}
+function sec4(b){var m=mainBox(b);return[Pack.un(m.key),'g|'+m.id]}
+function newPin(el,h,t,no){return new Promise(function(y){el.innerHTML='<div class="lk pn"><h1 id="ph"></h1><p id="pt"></p>'+Pin.html()+(no?'<button class="ln" id="no">그만두기</button>':'')+'</div>';if(no)el.querySelector('#no').onclick=function(){y('')};Pin.choose(el,function(k){el.querySelector('#ph').textContent=k?'한 번 더 넣어 주세요':h;el.querySelector('#pt').textContent=k?'같은 번호를 다시 넣으면 정해집니다.':t}).then(y)})}
+async function setPin(el,h,t,no){var n=await newPin(el,h,t,no);if(!n)return false;var b=await B.get('boxes')||[],m=await B.get('mine'),r=RAW||crypto.getRandomValues(new Uint8Array(32)),s=sec4(b);await pin.set(n,r,s[0],s[1]);await useKey(r);await B.put('boxes',b);if(m)await B.put('mine',m);return true}
+/* 켤지 묻기: 스스로 켤 때(ask)가 아니면 한 번만 */
+async function bioAsk(el,ask){if(!ask&&(flag()||!Pin.touch()||!pin.on||!RAW))return false;await bio.load();if(bio.on||!(await Pin.can()))return false;var ok=await Pin.bask(function(h){el.innerHTML='<div class="lk pn">'+h+'</div>';return el},bio,RAW,'guide','투어 꿀팁 가이드',{t:ask?'그만두기':'번호만 쓰기',c:'ln'}).catch(function(){return false});flag(ok?'1':'0');return ok}
+function bbtn(){return bio.on?Pin.bhtml():''}
+function unlock(el,auto){return new Promise(function(fin){
+ var done=function(){bio.stop();fin()},first=auto===undefined?'now':auto;
+ /* 지문이 맞으면 번호를 넣은 것과 같음 */
+ function onBio(){if(!bio.on)return;var a=first;first='';Pin.bwire(el,bio,async function(k){await useKey(k);try{await B.get('boxes')}catch(e){KEY=RAW=null;return'열지 못했습니다. 번호를 넣어 주세요.'}if(pin.lost)await setPin(el,'새 잠금 번호 정하기',Pin.BN[0]+' 확인이 안 될 때 넣을 숫자 6자리입니다.');done();return''},a)}
+ function num(){el.innerHTML='<div class="lk pn"><img src="icon-192.png" alt="" width="80" height="80"><h1>'+(bio.on?Pin.BN[4]:'잠금 번호를 넣어 주세요')+'</h1>'+Pin.html()+bbtn()+'<button class="ln" id="fg">번호를 잊었습니다</button></div>';el.querySelector('#fg').onclick=lost;
+  Pin.wire(el,async function(n){var r=await pin.open(n);if(r.lost){lost();return''}if(!r.raw)return{wait:r.wait,t:r.bad>=3?'번호가 맞지 않습니다. '+(10-r.bad)+'번 더 틀리면 풀기 번호가 있어야 합니다.':'번호가 맞지 않습니다.'};await useKey(r.raw);done();return''},pin.wait());onBio()}
+ function lost(){var q=Pin.show(pin.q);el.innerHTML='<div class="lk pn"><h1>풀기 번호를 받아 주세요</h1><p>'+(pin.lost?'번호를 여러 번 틀려 잠겼습니다. ':'')+'여행사의 메인 관리자에게 전화해 요청 번호를 알려 주면 풀기 번호를 불러 줍니다.</p><p class="rq"><small>요청 번호</small>'+q+'</p><button class="btn" id="as">'+(N.share?'카카오톡으로 부탁하기':'부탁하는 글 복사')+'</button><form><label class="f">풀기 번호 12자리<input class="num" id="un" inputmode="numeric" autocomplete="off" maxlength="16" required></label><p class="er" role="alert"></p><button class="btn full">풀기</button></form>'+bbtn()+(pin.lost?'':'<button class="ln" id="bk">잠금 번호 다시 넣기</button>')+'<button class="ln" id="wp">앱을 비우고 링크 다시 넣기</button></div>';
+  var er=el.querySelector('.er'),b=el.querySelector('#bk'),w=el.querySelector('#wp');if(b)b.onclick=num;onBio();
+  el.querySelector('#as').onclick=function(){var me=this,s='투어 꿀팁 가이드 앱의 잠금을 풀어 주세요.\n요청 번호 '+q+'\nTU1.'+pin.who.replace('|','.')+'.'+pin.q;if(N.share)N.share({text:s}).catch(function(){});else N.clipboard.writeText(s).then(function(){me.textContent='복사했습니다'})};
+  w.onclick=function(){if(w.dataset.s){idb('readwrite',function(s){s.clear()}).then(function(){location.reload()});return}w.dataset.s=1;w.textContent='보내지 않은 보고도 지워집니다. 한 번 더 누르면 비움'};
+  el.querySelector('form').onsubmit=async function(e){e.preventDefault();er.textContent='확인하는 중입니다.';var r=await pin.reset(el.querySelector('#un').value);if(!r.raw){er.textContent=r.wait?r.wait+'초 뒤에 다시 넣어 주세요.':'맞지 않습니다. 요청 번호를 다시 알려 주고 받아 주세요.';return}await useKey(r.raw);await setPin(el,'새 잠금 번호 정하기','앞으로 이 앱을 열 때 넣을 숫자 6자리입니다.');done()}}
+ if(pin.lost)lost();else num()})}
+/* 앱을 쓰는 동안의 잠금: 화면 전체를 덮는 창 */
+var veil=0;window.GLOCK={get on(){return pin.on},get can(){return bioCan},get bio(){return bio.on},
+ show:function(change){if(veil||!pin.on)return Promise.resolve(false);veil=1;var d=document.createElement('dialog');d.className='lkd';d.addEventListener('cancel',function(e){e.preventDefault()});d.addEventListener('close',function(){if(veil)d.showModal()});document.body.appendChild(d);app.style.visibility='hidden';d.showModal();
+  return(change==='bio'?bioSet(d):change?chg(d):unlock(d,'back').then(function(){return true})).then(function(ok){veil=0;d.close();d.remove();app.style.visibility='';return ok})},
+ /* 넣거나 뺀 링크에 맞춰 풀기 번호의 바탕을 바꿈 */
+ renew:async function(b){if(!pin.on||!RAW||!b.length)return;var s=sec4(b);if(s[1]!==pin.who)await pin.renew(RAW,s[0],s[1])}};
+/* 메뉴에서 켜고 끔 */
+async function bioSet(d){await bio.load();if(bio.on){await bio.drop();flag('0');return'off'}if(!(await Pin.can()))return'no';return(await bioAsk(d,1))?'on':''}
+async function chg(d){await bio.load();var ok=await new Promise(function(y){d.innerHTML='<div class="lk pn"><h1>지금 번호를 넣어 주세요</h1>'+Pin.html()+bbtn()+'<button class="ln" id="no">그만두기</button></div>';d.querySelector('#no').onclick=function(){bio.stop();y(false)};Pin.bwire(d,bio,async function(k){var b=await C.importKey('raw',k,'AES-GCM',false,['encrypt','decrypt']).catch(function(){return null});if(!b||!RAW||String(k)!==String(new Uint8Array(RAW)))return'번호를 넣어 주세요.';y(true);return''},'');Pin.wire(d,async function(n){var r=await pin.open(n);if(r.raw){y(true);return''}if(r.lost){y(null);return''}return{wait:r.wait,t:'번호가 맞지 않습니다.'}},pin.wait())});if(ok===null){await unlock(d);return true}return ok?setPin(d,'새 잠금 번호 정하기','앞으로 이 앱을 열 때 넣을 숫자 6자리입니다.',1):false}
+/* 앱 본체는 가이드 링크 안의 열쇠로만 풀림 */
+function start(){return B.get('boxes').then(async function(b){b=(b||[]);var k=null;b.forEach(function(x){if(x.o&&x.o.app)k=x.o.app});if(!k)return ask();
+ if(!pin.on){await setPin(app,'화면 잠금 번호 정하기','고객 이름과 연락처가 들어 있어, 이 앱을 열 때마다 숫자 6자리를 넣습니다. 나만 아는 번호로 정해 주세요.');await bioAsk(app);app.innerHTML='<div class="lk"><p>여는 중입니다.</p></div>'}else await GLOCK.renew(b);
+ function run(u){return Pack.openBin(u,k).then(function(z){return new Response(new Blob([z]).stream().pipeThrough(new DecompressionStream('gzip'))).text()}).then(function(s){var e=document.createElement('script');e.src=URL.createObjectURL(new Blob([s],{type:'text/javascript'}));document.head.appendChild(e)})}
+ return fetch('app.bin',{cache:'no-cache'}).then(function(r){if(!r.ok)throw r.status;return r.arrayBuffer()}).then(function(x){return run(new Uint8Array(x))}).catch(function(e){console.error(e);app.innerHTML='<div class="lk"><p>앱을 열지 못했습니다. 인터넷에 연결하고 다시 열어 주세요.</p><button class="btn full" onclick="location.reload()">다시 열기</button></div>'})})}
+/* 카카오톡 안에서 열렸으면 크롬으로 */
+var ua=navigator.userAgent;if(L&&/KAKAOTALK/i.test(ua)){app.innerHTML='<div class="lk"><h1>'+(IOS?'사파리':'크롬')+'에서 열어 주세요</h1><p>카카오톡 안에서는 앱을 설치할 수 없습니다.</p><button class="btn full" id="ex">'+(IOS?'사파리':'크롬')+(IOS?'로':'으로')+' 열기</button><button class="btn" id="cp">링크 복사하기</button></div>';var ex=function(){location.href=/Android/i.test(ua)?'intent://'+location.href.replace(/^https?:\/\//,'')+'#Intent;scheme=https;package=com.android.chrome;end':'kakaotalk://web/openExternal?url='+encodeURIComponent(location.href)};app.querySelector('#ex').onclick=ex;app.querySelector('#cp').onclick=function(){navigator.clipboard.writeText(location.href)};ex();return}
+/* 아이폰과 아이패드: 홈 화면의 앱은 사파리와 자료를 따로 둠. 링크가 든 주소 그대로 추가하게 하면 앱에서 바로 열림 */
+var web=0;try{web=localStorage.getItem('tg.web')}catch(e){}
+if(L&&IOS&&!HOME&&!web){var mf=document.querySelector('link[rel=manifest]');if(mf)mf.remove();app.innerHTML='<div class="lk"><img src="icon-180.png" alt="" width="92" height="92"><h1>홈 화면에 추가해 주세요</h1><p>한 번만 하면 다음부터 아이콘을 눌러 바로 엽니다.</p><ol class="ins"><li><b>공유</b> 단추를 누릅니다. 네모에서 화살표가 올라가는 모양이고, 안 보이면 ⋯ 안에 있습니다.</li><li><b>홈 화면에 추가</b>를 누릅니다. 안 보이면 아래로 내리거나 더 보기를 누르세요.</li><li>홈 화면에 생긴 <b>투어 가이드</b>를 엽니다.</li></ol><button class="btn" id="cp">앱이 링크를 물으면 쓸 주소 복사</button><button class="btn" id="wb">추가하지 않고 여기서 보기</button></div>';app.querySelector('#cp').onclick=function(){var b=this;N.clipboard.writeText(location.href).then(function(){b.textContent='복사했습니다'})};app.querySelector('#wb').onclick=function(){try{localStorage.setItem('tg.web','1')}catch(e){}location.reload()};return}
+/* 공유로 들어온 글(안드로이드)에서도 링크를 찾음 */
+var q=new URLSearchParams(location.search),sh=Pack.parse((q.get('text')||'')+' '+(q.get('url')||'')+' '+(q.get('title')||''));L=L||sh;
+var go=function(){if(L){history.replaceState({},'',location.pathname);B.get('boxes').then(function(b){return b&&b.some(function(x){return x.id===L.id&&x.o})?0:B.add(L)}).then(start,function(e){return B.get('boxes').then(function(b){if(b&&b.length){window.GMSG=why(e);return start()}ask(why(e))})})}else start()};
+Promise.all([pin.load(),bio.load()]).then(function(v){var on=v[0];if(on||pin.lost)unlock(app).then(function(){return bioAsk(app)}).then(function(){app.innerHTML='<div class="lk"><p>여는 중입니다.</p></div>';go()});else go()});
+})();
+</script>
+</body>
+</html>

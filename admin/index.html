@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#0e4a56">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="투어 꿀팁">
+<title>투어 꿀팁</title>
+<style>
+html,body{margin:0;height:100%;background:#0e4a56;color:#fff;font-family:"Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif}
+#lock,#wait,#ins,#join{display:none;flex-direction:column;align-items:center;justify-content:center;min-height:100%;gap:14px;padding:24px;box-sizing:border-box;text-align:center}
+#wait{display:flex}
+img{width:104px;height:104px;border-radius:24px}
+h1{margin:0;font-size:26px}p{margin:0;color:#d3e4e8;font-size:16px;word-break:keep-all;text-wrap:balance;line-height:1.55}
+input,button,textarea,.f{width:min(300px,82vw);height:52px;box-sizing:border-box;border-radius:10px;font:inherit}
+input,textarea{border:1px solid #6ba0ac;background:#fff;color:#12282d;font-size:20px;text-align:center;letter-spacing:4px}textarea{height:84px;padding:9px 11px;border-radius:10px;font:15px/1.4 inherit;font-family:inherit;text-align:left;letter-spacing:0;resize:none}
+button{border:0;background:#ffd98a;color:#12282d;font-size:18px;font-weight:700}
+:focus-visible{outline:3px solid #ffb300;outline-offset:2px}
+.ln{background:none!important;color:#d3e4e8!important;text-decoration:underline;font-weight:400!important;font-size:16px!important;height:40px!important;width:auto!important}.f{display:flex;gap:10px;height:auto}.f>*{flex:1;width:auto;min-width:0}.f label{display:grid;place-items:center;height:52px;border-radius:10px;background:#2d6b78;color:#fff;font-size:17px;font-weight:700}.f button{background:#2d6b78;color:#fff;font-size:17px}[hidden]{display:none!important}#join label.l{color:#d3e4e8;font-size:16px}
+.by{font-size:14px}#msg{min-height:24px;color:#ffd1c4}
+#ins{max-width:560px;margin:auto}#ins ol{list-style:none;margin:6px 0 4px;padding:0;width:100%;text-align:left}#ins li{display:grid;grid-template-columns:44px 1fr;gap:14px;align-items:center;border-top:1px solid #ffffff2e;padding:13px 4px;font-size:18px;line-height:1.45;word-break:keep-all}#ins li:last-child{border-bottom:1px solid #ffffff2e}#ins li svg,#ins li img{width:44px;height:44px;border-radius:11px}#ins li svg{background:#fff;color:#0a7aff;padding:9px;box-sizing:border-box}#ins small{display:block;color:#d3e4e8;font-size:15px}#ins .ln{background:none;color:#d3e4e8;text-decoration:underline;font-weight:400;font-size:16px;width:auto}#ins h1{word-break:keep-all;text-wrap:balance;line-height:1.35}
+</style>
+</head>
+<body>
+<div id="wait">불러오는 중입니다.</div>
+<section id="ins">
+  <img src="icon-180.png" alt="">
+  <h1 id="it">홈 화면에 먼저 추가해 주세요</h1>
+  <p id="ip">홈 화면의 앱으로 열어야 자료가 지워지지 않고 화면도 넓게 씁니다.</p>
+  <ol id="io">
+    <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3M8 6.500L12 2.500l4 4M7 10H5v11h14V10h-2"/></svg><span>주소창 옆의 <b>공유</b> 단추를 누릅니다<small>안 보이면 ⋯ 안에 있습니다</small></span></li>
+    <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.500" y="3.500" width="17" height="17" rx="4"/><path d="M12 8v8M8 12h8"/></svg><span><b>홈 화면에 추가</b>를 누릅니다<small>안 보이면 아래로 내리거나 '더 보기'를 누르세요</small></span></li>
+    <li><img src="icon-180.png" alt=""><span>홈 화면에 생긴 <b>투어 꿀팁</b>을 엽니다<small id="i3"></small></span></li>
+  </ol>
+  <button type="button" id="ib" hidden></button>
+  <button type="button" id="ic" class="ln" hidden>주소 복사</button>
+  <button type="button" id="iw" class="ln">홈 화면에 추가하지 않고 쓰기</button>
+</section>
+<form id="lock">
+  <img src="icon-192.png" alt="">
+  <h1>투어 꿀팁</h1>
+  <p><label for="pw">메인 관리자의 인증번호를 넣어 주세요.<br>이 기기에서는 한 번만 넣으면 됩니다.</label></p>
+  <input id="pw" type="password" autocomplete="off">
+  <button>열기</button>
+  <div id="msg" role="status"></div>
+  <button type="button" class="ln" id="lj">초대 번호로 열기</button>
+  <p class="by">버전 1.34 · 만든이 Honey<br>© 2026 Honey</p>
+</form>
+<form id="join">
+  <img src="icon-192.png" alt="">
+  <h1>투어 꿀팁</h1>
+  <p id="jt"></p>
+  <button type="button" id="jq">QR 비추기</button>
+  <div id="ja" style="display:contents" hidden>
+    <div class="f"><button type="button" id="jp">붙여넣기</button></div>
+    <textarea id="jl" aria-label="받은 주소" placeholder="받은 주소"></textarea>
+  </div>
+  <label class="l" for="jn" id="jk"></label>
+  <input id="jn" type="text" inputmode="numeric" autocomplete="off" autocapitalize="characters" spellcheck="false">
+  <button id="jg">열기</button>
+  <div id="jm" role="status" style="min-height:24px;color:#ffd1c4"></div>
+  <button type="button" class="ln" id="jo">번호 대신 받은 주소로 들어가기</button>
+  <button type="button" class="ln" id="jb">메인 관리자의 인증번호로 열기</button>
+  <p class="by">버전 1.34 · 만든이 Honey<br>© 2026 Honey</p>
+</form>
+<script src="inst.js"></script>
+<script>
+(function () {
+  'use strict';
+  var KEY = 'tour.k', pack = null, $ = function (i) { return document.getElementById(i); };
+  if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(function () { });
+  window.addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); window.INST = e; });
+  function dec(s) { var b = atob(s), u = new Uint8Array(b.length); for (var i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); return u; }
+  function enc(u) { var s = ''; u.forEach(function (x) { s += String.fromCharCode(x); }); return btoa(s); }
+  function aes(raw) { return crypto.subtle.importKey('raw', raw, 'AES-GCM', false, ['decrypt']); }
+  function show(id) { ['wait', 'lock', 'ins', 'join'].forEach(function (x) { $(x).style.display = x === id ? 'flex' : 'none'; }); if (id === 'lock') $('pw').focus(); if (id === 'join') $(tl ? 'jn' : 'jl').focus(); }
+  function set(k, v) { try { v ? localStorage.setItem(k, v) : localStorage.removeItem(k); } catch (x) { } }
+  var ua = navigator.userAgent, IOS = /iPad|iPhone|iPod/.test(ua) || navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1, HOME = navigator.standalone === true || matchMedia('(display-mode: standalone)').matches, RE = /TL(?:1|[23][im])\.[\w-]{60,}/, find = function (s) { return (RE.exec(String(s).replace(/\s+/g, '')) || [''])[0]; }, TOUCH = IOS || navigator.maxTouchPoints > 1 || matchMedia('(any-pointer:coarse)').matches, tl = find(location.hash), TL = !!tl, NUM = function (s) { return (/[#&]n=(\d{16})(?!\d)/.exec(String(s)) || [])[1] || ''; }, no = NUM(location.hash);
+  function copy() { navigator.clipboard.writeText(location.href).then(function () { $('ic').textContent = '복사했습니다'; }, function () { $('ic').textContent = '주소창의 주소를 길게 눌러 복사해 주세요'; }); }
+  /* 카카오톡 안에서 열리면 자료를 둘 수 없으므로 밖의 브라우저로 */
+  function kakao() {
+    var url = location.href, b = $('ib'), go = function () { location.href = /Android/i.test(ua) ? 'intent://' + url.replace(/^https?:\/\//, '') + '#Intent;scheme=https;package=com.android.chrome;end' : 'kakaotalk://web/openExternal?url=' + encodeURIComponent(url); };
+    $('it').textContent = IOS ? '사파리에서 열어 주세요' : '크롬에서 열어 주세요'; $('ip').textContent = '카카오톡 안에서는 앱을 설치하거나 자료를 둘 수 없습니다.'; $('io').style.display = 'none'; $('iw').hidden = true;
+    b.hidden = false; b.textContent = IOS ? '사파리로 열기' : '크롬으로 열기'; b.onclick = go; $('ic').hidden = false; $('ic').onclick = copy; show('ins');
+  }
+  /* 아이패드와 아이폰: 홈 화면의 앱은 사파리와 자료를 따로 두므로 먼저 추가하게 함 */
+  function install() {
+    var i = document.querySelector('link[rel=manifest]'), at = location.origin + location.pathname, pic = function (n) { return { src: new URL('icon-' + n + '.png', at).href, sizes: n + 'x' + n, type: 'image/png' }; };
+    /* 아이콘이 여는 주소에 번호를 넣음. 이것을 지키지 않는 기기도 있으므로, 아이콘으로 열었을 때 다시 물을 수 있다고 알려 줌 */
+    if (i && (no || TL)) i.href = 'data:application/manifest+json;charset=utf-8,' + encodeURIComponent(JSON.stringify({ name: '투어 꿀팁', short_name: '투어 꿀팁', start_url: at + location.hash, scope: at, display: 'standalone', background_color: '#0e4a56', theme_color: '#0e4a56', icons: [pic(192), pic(512)] }));
+    if (no) $('i3').textContent = '번호를 물으면 같은 QR을 한 번 더 비추세요';
+    else if (TL) { $('i3').textContent = /^TL2m/.test(tl) ? '열면 앱 암호를 묻습니다' : '열면 초대 번호를 묻습니다'; $('ic').hidden = false; $('ic').textContent = '이어지지 않을 때 쓸 주소 복사'; $('ic').onclick = copy; }
+    else $('i3').textContent = '열면 초대 번호 16자리를 묻습니다';
+    $('iw').onclick = function () { try { localStorage.setItem('tour.web', '1'); } catch (x) { } main(); }; show('ins');
+  }
+  /* 인증번호 → 자물쇠 열쇠 → 앱. 앱이 바뀌어도 열쇠는 같아서 다시 묻지 않음 */
+  async function unwrap(pw) {
+    var w = pack.wrap, base = await crypto.subtle.importKey('raw', new TextEncoder().encode(pw), 'PBKDF2', false, ['deriveBits']);
+    var bits = await crypto.subtle.deriveBits({ name: 'PBKDF2', salt: dec(w.salt), iterations: w.iter, hash: 'SHA-256' }, base, 256);
+    return new Uint8Array(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: dec(w.iv) }, await aes(bits), dec(w.ct)));
+  }
+  async function open(dk) {
+    var gz = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: dec(pack.iv) }, await aes(dk), dec(pack.ct));
+    var html = await new Response(new Blob([gz]).stream().pipeThrough(new DecompressionStream('gzip'))).text();
+    document.open(); document.write(html); document.close();
+  }
+  function fail() { return '앱을 열지 못했습니다. ' + (IOS ? '설정에서 아이패드를 새 버전(16.4 이상)으로 올린' : '크롬을 새 버전으로 바꾼') + ' 뒤 다시 열어 주세요.'; }
+  /* 들어오는 길 둘. 번호: 메인 관리자가 만든 16자리만 넣으면 잠근 초대를 찾아 엶. 주소: 1.21까지 만든 초대(주소와 10자 번호) */
+  if (/^TL3/.test(tl)) { tl = ''; TL = false; }
+  var byAddr = TL, old = ''; /* old: 아이콘이 기억하고 있던 옛 주소. 새 번호로 들어온 뒤에는 다시 묻지 않게 앱에 알려 줌 */
+  function forget() { if (TL) old = tl; TL = false; }
+  function names() { return !byAddr ? '초대 번호 16자리' : /^TL2m/.test(tl) ? '내 앱 암호' : /^TL2i/.test(tl) ? '초대 번호' : '초대 번호나 앱 암호'; }
+  function joinUi() {
+    var a = byAddr && !TL, p = $('jn'); $('ja').hidden = !a; $('ja').style.display = a ? 'contents' : 'none'; $('jk').textContent = names(); $('jm').textContent = '';
+    p.type = byAddr && !/^TL2i/.test(tl) ? 'password' : 'text'; p.inputMode = byAddr ? 'text' : 'numeric'; p.placeholder = byAddr ? '' : '0000 0000 0000 0000'; p.value = '';
+    $('jq').hidden = byAddr && !TL || !TOUCH || !!no; $('jo').textContent = byAddr ? '초대 번호 16자리로 들어가기' : '번호 대신 받은 주소로 들어가기'; $('jb').hidden = TL; $('jp').hidden = !(navigator.clipboard && navigator.clipboard.readText); 
+    $('jt').textContent = !byAddr ? ($('jq').hidden ? '메인 관리자에게 받은 번호만 넣으면 됩니다.' : '옆에 계시면 QR을 비추고, 아니면 받은 번호를 넣으세요.') : TL ? (/^TL2m/.test(tl) ? '쓰던 자료를 이 기기에서도 엽니다.' : $('jq').hidden ? '초대받은 자료를 엽니다.' : '옆에 계시면 QR을 비추고, 아니면 받은 번호를 넣으세요.') : '예전에 받은 주소를 넣고 초대 번호를 적어 주세요.';
+    show('join');
+  }
+  $('jo').onclick = function () { forget(); byAddr = !byAddr; if (!byAddr) tl = ''; joinUi(); };
+  /* 번호로 들어가기로 바꾸고 넣음. 보내는 중에는 다시 보낼 수 없어 잠깐 뒤에 */
+  function byNum(n) { forget(); byAddr = false; tl = ''; joinUi(); setTimeout(fill, 0, n); }
+  function fill(n) { var p = $('jn'); p.value = n.replace(/(.{4})(?=.)/g, '$1 '); p.dataset.d = n; $('jg').click(); }
+  /* QR 비추기: 새 QR에는 번호가, 1.21까지의 QR에는 주소가 들어 있음 */
+  $('jq').onclick = async function () {
+    if (!window.Scan) try { await new Promise(function (y, n) { var e = document.createElement('script'); e.src = 'scan.js'; e.onload = y; e.onerror = n; document.head.appendChild(e); }); } catch (x) { $('jm').textContent = '카메라를 켜지 못했습니다. 번호를 넣어 주세요.'; return; }
+    var t = await Scan(), n = NUM(t), a = find(t); if (!t) return; if (n) return byNum(n); if (a) { byAddr = true; joinUi(); return got(a); } $('jm').textContent = '투어 꿀팁의 초대 QR이 아닙니다.';
+  };
+  /* 16자리를 네 자리씩 띄워 보여 주고, 다 넣으면 바로 엶 */
+  $('jn').addEventListener('input', function () { if (byAddr || /[A-Za-z]/.test(this.value)) return; var d = this.value.replace(/\D/g, '').slice(0, 16), v = d.replace(/(.{4})(?=.)/g, '$1 '); if (v !== this.value) this.value = v; if (d.length === 16 && this.dataset.d !== d) { this.dataset.d = d; $('jg').click(); } });
+  function got(s) { var t = find(s); if (!t) { $('jm').textContent = '잇는 주소가 아닙니다. 받은 글을 통째로 넣어 주세요.'; return; } tl = t; $('jl').value = t; $('jk').textContent = names(); $('jn').type = /^TL2i/.test(t) ? 'text' : 'password'; $('jm').textContent = ''; $('jn').focus(); }
+  async function bits(pw, salt, n) { return new Uint8Array(await crypto.subtle.deriveBits({ name: 'PBKDF2', salt: salt, iterations: 600000, hash: 'SHA-256' }, await crypto.subtle.importKey('raw', new TextEncoder().encode(pw), 'PBKDF2', false, ['deriveBits']), n)); }
+  /* 번호에서 셈한 이름의 파일을 찾음. 올린 지 얼마 안 되어 주소에 아직 없으면 깃허브에서 바로 받음. sync.js의 slot, seek과 같은 셈 */
+  async function seek(n) {
+    var p = 'p/j-' + Array.from(await bits(n, new TextEncoder().encode('tour-join-1'), 128), function (x) { return ('0' + x.toString(16)).slice(-2); }).join(''), q = '?t=' + Date.now(), off = 0, t = '';
+    try { var r = await fetch('../' + p + q, { cache: 'no-store' }); if (r.ok) t = find(await r.text()); } catch (x) { off = 1; }
+    var h = /^([\w-]+)\.github\.io$/.exec(location.hostname); if (!t && h) try { r = await fetch('https://api.github.com/repos/' + h[1] + '/' + location.pathname.split('/')[1] + '/contents/' + p + q, { cache: 'no-store', headers: { Accept: 'application/vnd.github.raw+json' } }); off = 0; if (r.ok) t = find(await r.text()); } catch (x) { off = 1; }
+    if (!t && off) throw new Error('off'); return t;
+  }
+  $('lj').onclick = function () { joinUi(); }; $('jb').onclick = function () { show('lock'); };
+  $('jp').onclick = function () { navigator.clipboard.readText().then(got, function () { $('jm').textContent = '칸을 길게 눌러 붙여 넣으세요.'; }); };
+  $('jl').addEventListener('change', function () { if (this.value) got(this.value); });
+  async function unseal(pw) {
+    var u = dec(tl.slice(5).replace(/-/g, '+').replace(/_/g, '/'));
+    return JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: u.subarray(16, 28) }, await aes(await bits(pw, u.subarray(0, 16), 256)), u.subarray(28))));
+  }
+  var busy = 0;
+  $('join').addEventListener('submit', async function (e) {
+    e.preventDefault(); if (busy) return; var say = function (m) { $('jm').textContent = m; }, pw = $('jn').value.trim(), n = pw.toUpperCase().replace(/[^0-9A-Z]/g, ''), o = null;
+    if (!byAddr) {
+      if (/[A-Z]/.test(n)) return say('예전 초대 번호입니다. 메인 관리자에게 새 번호(숫자 16자리)를 받아 주세요.');
+      if (n.length !== 16) return say(n ? '숫자 16자리를 모두 넣어 주세요.' : '초대 번호를 넣어 주세요.');
+      busy = 1; say('초대를 찾는 중입니다.'); try { tl = await seek(n); } catch (x) { busy = 0; return say('인터넷에 연결한 뒤 다시 해 주세요.'); }
+      if (!tl) { busy = 0; no = ''; $('jn').dataset.d = ''; $('jq').hidden = !TOUCH; return say('이 번호의 초대를 찾지 못했습니다. 번호를 다시 봐 주세요. 이미 썼거나 하루가 지난 번호면 새로 받아야 합니다.'); }
+    } else if (/^\d{16}$/.test(n) && !/^TL2m/.test(tl)) return byNum(n);
+    else {
+      if (!TL && $('jl').value) { var t = find($('jl').value); if (t) tl = t; else return got(''); } if (!tl) return say('받은 주소를 먼저 넣어 주세요.');
+      if (/^TL1/.test(tl)) return say('예전 판에서 만든 주소입니다. 초대 번호를 새로 받아 주세요.'); if (!pw) return; busy = 1; say('확인하는 중입니다.');
+    }
+    for (var s of /^TL2m/.test(tl) ? [pw] : [n]) try { o = await unseal(s); pw = s; break; } catch (x) { }
+    busy = 0; if (!o || !o[5]) return say(names() + '가 맞지 않습니다. 다시 적어 주세요.');
+    /* 자료가 있던 기기에서 앱의 열쇠만 없어진 것이면 누구의 기기인지는 그대로 둠 */
+    set(KEY, o[5]); if (/^TL[23]i/.test(tl)) set('tour.inv', '1'); window.TLX = { t: tl, pw: pw, old: old }; if (!TL) try { history.replaceState(null, '', location.pathname + '#' + tl); } catch (x) { }
+    say('여는 중입니다.'); try { await open(dec(o[5])); } catch (x) { set(KEY, ''); say(fail()); }
+  });
+  $('lock').addEventListener('submit', async function (e) {
+    e.preventDefault(); var pw = $('pw').value.trim(); if (!pw) return; $('msg').textContent = '확인하는 중입니다.';
+    var dk; try { dk = await unwrap(pw); } catch (x) { $('msg').textContent = '인증번호가 맞지 않습니다.'; return; }
+    set(KEY, enc(dk)); set('tour.inv', '');
+    try { await open(dk); } catch (x) { $('msg').textContent = fail(); }
+  });
+  function main() { show('wait'); fetch('app.json', { cache: 'no-cache' }).then(function (r) { if (!r.ok) throw r.status; return r.json(); }).then(async function (p) {
+    pack = p; var raw = null; try { raw = localStorage.getItem(KEY); } catch (x) { }
+    if (raw) try { return await open(dec(raw)); } catch (x) { try { localStorage.removeItem(KEY); } catch (y) { } }
+    joinUi(); if (no && !byAddr) fill(no);
+  }).catch(function () { $('wait').textContent = '앱 파일을 불러오지 못했습니다. 인터넷 연결을 확인하고 다시 열어 주세요.'; }); }
+  var web = 0; try { web = localStorage.getItem('tour.web'); } catch (x) { }
+  if (/KAKAOTALK/i.test(ua)) kakao(); else if (IOS && !HOME && !web) install(); else main();
+})();
+</script>
+</body>
+</html>
