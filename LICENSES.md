@@ -3,6 +3,7 @@
 - 글꼴 Noto Sans KR, Hahmlet: SIL Open Font License 1.1. `admin/fonts`의 LICENSE 파일
 - 여권과 서류 읽기 `admin/ocr`: tesseract.js, Tesseract OCR (Apache License 2.0), mrz.traineddata (BSD 3-Clause, DoubangoTelecom). `admin/ocr/LICENSES.txt`
 - QR 만들기: qrcode-generator (MIT License, © Kazuhiko Arase)
+- 메뉴판과 요금표 사진 읽기 `admin/ocr/pp-*`: PP-OCRv6 small (Apache License 2.0, © PaddlePaddle Authors, RapidOCR 변환본), `admin/ocr/ort*`: onnxruntime-web 1.31.1 (MIT License, © Microsoft Corporation)
 - QR 읽기 `admin/ocr/jsqr.js`: jsQR 1.4.0 (Apache License 2.0, © Cosmo Wolfe)
 - 도로 자료: © OpenStreetMap contributors (ODbL 1.0, https://www.openstreetmap.org/copyright)
 - 관광지, 식당, 숙소, 시각표: 대만 교통부 관광서와 교통부 TDX (政府資料開放授權條款 第1版)
